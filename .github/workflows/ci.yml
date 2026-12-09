@@ -1,0 +1,50 @@
+name: BB Education tests
+on:
+  pull_request:
+  push:
+    branches: [main, 'claude/**']
+permissions:
+  contents: read
+jobs:
+  rules:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 21 }
+      - run: npm install
+        working-directory: tests/rules
+      - run: npm test
+        working-directory: tests/rules
+  ui:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: npm install --no-save playwright@1 && npx playwright install --with-deps chromium
+      - run: node tests/e2e/auth-ui.test.cjs
+  compat:
+    # 実アプリのコード × 統合版 Rules（Firebase エミュレータ。本番には接続しない）
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - uses: actions/checkout@v4
+        with: { repository: BBmathteacher/Math-practice, path: mp }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 21 }
+      - run: npm install && npx playwright install --with-deps chromium
+        working-directory: tests/e2e
+      - name: 1.9D branch + Math Practice
+        working-directory: tests/e2e
+        run: MP_DIR=$GITHUB_WORKSPACE/mp npx firebase emulators:exec --config ../../firebase.emulator.json --only auth,firestore --project demo-bb-education "node emulator-compat.test.cjs"
+      - name: current main
+        working-directory: tests/e2e
+        run: |
+          git show origin/main:index.html > /tmp/main-index.html
+          BB_INDEX=/tmp/main-index.html BB_LABEL=main npx firebase emulators:exec --config ../../firebase.emulator.json --only auth,firestore --project demo-bb-education "node emulator-compat.test.cjs"

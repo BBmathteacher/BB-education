@@ -15,7 +15,9 @@ AI 間で会話は共有されません。引き継ぎは `HANDOVER.md`、進捗
 ## このアプリ固有
 - Firebase プロジェクト：`bb-education-cf310`。ルールや本番データの変更は管理者の確認後
 - このリポジトリは公開されています。管理者専用の情報・未公開の計画を書かない
-- テスト：リポジトリに自動テストなし
+- Firestore Rules は Math Practice と共有の統合版 `firebase/firestore.rules` だけを公開する（Math Practice リポジトリのルールを単独で公開しない）
+- テスト：Rules は `cd tests/rules && npm install && npm test`（Firestore エミュレータ）、画面は `node tests/e2e/auth-ui.test.cjs`（Firebase はスタブ）、互換性は `cd tests/e2e && npm install && npx firebase emulators:exec --config ../../firebase.emulator.json --only auth,firestore --project demo-bb-education "node emulator-compat.test.cjs"`（`MP_DIR` に Math Practice を指定可）。いずれも本番に接続しない。CI：`.github/workflows/ci.yml`
+- 教員・生徒の認証は Google のみ。匿名認証を BB Education に再導入しない（Math Practice 体験版の匿名は維持）。非公開データを localStorage に保存しない
 
 ## 作業終了時
 - `devcore.json`（version・stage・features・tasks・tests・deploy・updatedAt）を更新する

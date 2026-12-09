@@ -1,0 +1,6 @@
+{
+  "name": "bb-education-admin-tools",
+  "private": true,
+  "type": "module",
+  "dependencies": { "firebase-admin": "^13.6.0" }
+}

@@ -1,5 +1,16 @@
 # CHANGELOG — BB Education
 
+## 1.9D（未公開・ブランチ `claude/brave-babbage-pcs27o`、管理者確認待ち）
+- 教員・生徒の認証を Google に一本化。匿名ログイン・匿名登録・「この端末の登録済みアカウントで続ける」を廃止。既存の匿名セッションは読み込み時にログアウトして案内を表示
+- ログアウトは常に Firebase からサインアウト。教員画面（名簿・氏名）をログアウト・アカウント切替時に初期化
+- 心耕の記事・下書き・アプリ情報、スタンプ選択を localStorage に保存しない。旧版の端末データは管理者ログイン時に書き出し・削除を案内
+- Firestore Rules（統合版・Math Practice 分を含む）`firebase/firestore.rules`。本番の現行ルールと照合し、Math Practice 管理者権限・申請の状態遷移・項目検証・削除禁止・get 限定・記事ID検証などを維持。`mathPracticeReports` を Math Practice の実装に合わせて新設
+- クラス別利用機能設定 `bbEducationClassSettings/{classId}`（許可キー・bool・timestamp を検証）
+- 匿名アカウントの確認・削除ツール `tools/anonymous-users.mjs`（既定は確認のみ・件数一致時のみ削除・Firestore データは削除しない）
+- テスト：Rules 119件（エミュレータ）、画面 35件（Firebase スタブ・PC/タブレット/スマホ）、互換性テスト（実アプリのコード × エミュレータ上の新 Rules：1.9D・現行 main・Math Practice の問題報告）、CI 追加
+- Rules 冒頭コメントを匿名ユーザーの実際の許可範囲に合わせて修正（テストで固定）
+- 監査・設計・管理者手順：`docs/AUDIT-1.9D.md`、`docs/DESIGN-1.9C-1.9D.md`、`docs/ADMIN-STEPS-1.9D.md`
+
 ## Unreleased
 - 共通開発管理ファイル（devcore.json・AGENTS.md・CLAUDE.md・HANDOVER.md・ROADMAP.md・CHANGELOG.md）を追加
 
