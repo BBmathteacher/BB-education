@@ -27,8 +27,9 @@
 
 ### クラス別利用機能設定（構造のみ）
 `bbEducationClassSettings/{classId}` = `{ features: { <appId>: true|false }, updatedAt }`
-- 書込：管理者のみ。読取：管理者・担当教員・所属生徒。
-- appId は アプリ一覧の id（例 `app-0`）を使う予定。画面（設定 UI）は未実装。
+- 書込：管理者のみ。読取（get）：管理者・承認済みの担当教員・所属生徒。一覧（list）は管理者のみ。
+- 許可キー（値は bool のみ）：`classReaction`・`classSubmit`・`mathPractice`・`classDiscussion`・`testCraft`・`schoolNexus`・`indianPoker`。
+  未知のキー・bool 以外は拒否。`updatedAt` は timestamp 必須（`serverTimestamp()` で保存）。画面（設定 UI）は未実装。
 
 ## 1.9D｜プロジェクトをまたぐ共通認証の設計（提案・未実装）
 

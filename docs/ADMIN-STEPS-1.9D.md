@@ -9,6 +9,18 @@
 3. 全文を開発担当に共有 → `firebase/firestore.rules` との差分を確認し、現行にあって新版にない許可（他の用途）がないか照合する
    - 特に `mathPracticeReports` と、BB Education・Math Practice 以外のコレクション
 
+### 1.9D 照合で反映した差分（2026-12-09）
+- Math Practice：固定UIDの管理者（`isMathPracticeAdmin()`）と `isMathPracticeManager()`（管理者＋`users.role=="teacher"`）を復元。教材・問題の読み書き削除、演習履歴の閲覧
+- 教員申請：`email_verified == true`、必須項目と型、`pending → approved/rejected` の1回のみ、`reviewedAt`（ISO 文字列）、変更可能項目は `status`・`reviewedAt` のみ、削除禁止
+- 生徒申請：`pending → approved`（`classId` のみ追加）／`rejected`、他項目の変更禁止、削除禁止、本人は get のみ
+- 生徒所属 `{approved: bool, classes: map}`・教員担当 `{classes: map}` の項目・型検証。教員担当の本人取得は承認済みのみ
+- 担当クラス名簿は get のみ（list 不可）。心耕スタンプの記事IDは64桁16進
+- `bbEducationAdmin` は再帰マッチ（`{path=**}`）を維持：管理者は配下のサブコレクションも従来どおり操作可。教員の名簿例外は最上位の `roster_*` 文書の get のみで、サブコレクションには及ばない
+- `mathPracticeReports`：本番に規則がないため新設。Math-practice main `3f6688f` の実装（文書ID `<uid>_<questionId>`、7項目、理由 0〜3、コメント500字、`status:"未対応"`、`createdAt` サーバー時刻、体験版の匿名報告）に合わせた。作成のみ（再送信・改変不可）、閲覧と `status` 変更は管理者のみ、削除不可
+
+**残る確認点**：本番の `isMathPracticeAdmin()` の UID が BB Education の管理者UIDと同じか（統合版は同じ前提）。
+異なる場合は `isMathPracticeAdmin()` の UID を本番の値に置き換えてから公開する。
+
 ## 2. 新しい Rules の公開
 差分確認が済んでから：
 1. 同じ「ルール」画面で、`firebase/firestore.rules` の内容に置き換えて「公開」
