@@ -1,0 +1,78 @@
+{
+  "schemaVersion": 1,
+  "app": "BB Education",
+  "repository": "BBmathteacher/BB-education",
+  "version": "1.9D",
+  "stage": "開発中",
+  "publicUrl": null,
+  "updatedAt": "2026-12-09T15:00:00+09:00",
+  "features": [
+    {
+      "id": "google-auth-only",
+      "title": "教員・生徒の Google 認証一本化（匿名廃止）",
+      "acceptance": "匿名ログイン・登録・再ログインの導線がない。既存匿名セッションは終了。ログイン・ログアウト・再ログインが動く",
+      "implemented": true,
+      "verified": true,
+      "released": false,
+      "evidence": "tests/e2e/auth-ui.test.cjs 35件合格（Firebase スタブ）。本番での確認は未実施"
+    },
+    {
+      "id": "no-private-localstorage",
+      "title": "非公開データの localStorage 保存廃止・認証切替時の残留防止",
+      "acceptance": "下書き・スタンプを端末に保存しない。ログアウト・切替後に前の利用者の名簿・所属が画面に残らない",
+      "implemented": true,
+      "verified": true,
+      "released": false,
+      "evidence": "tests/e2e/auth-ui.test.cjs（端末保存・切替の項目）"
+    },
+    {
+      "id": "role-rules",
+      "title": "管理者・教員・生徒・一般の権限分離（Firestore Rules）",
+      "acceptance": "教員は承認制で担当クラスの名簿のみ、生徒は所属承認制で本人の記録のみ。Rules で拒否される",
+      "implemented": true,
+      "verified": true,
+      "released": false,
+      "evidence": "tests/rules/firestore.rules.test.mjs 55件合格（Firestore エミュレータ）。本番 Rules 未公開"
+    },
+    {
+      "id": "class-feature-settings",
+      "title": "クラス別利用機能設定のデータ構造",
+      "acceptance": "bbEducationClassSettings/{classId} を管理者が書き、担当教員・所属生徒が読める",
+      "implemented": true,
+      "verified": true,
+      "released": false,
+      "evidence": "Rules テスト（機能設定の項目）。管理画面は未実装"
+    },
+    {
+      "id": "anonymous-cleanup",
+      "title": "既存匿名アカウントの削除",
+      "acceptance": "BB Education の匿名ユーザーのみ、件数確認後に削除。Google・管理者・Firestore データは残る",
+      "implemented": true,
+      "verified": false,
+      "released": false,
+      "evidence": "tools/anonymous-users.mjs をエミュレータで確認。本番の実行は管理者待ち"
+    },
+    {
+      "id": "cross-project-auth",
+      "title": "アプリ間の共通認証（サーバー検証＋カスタムトークン）",
+      "acceptance": "各アプリが BB Education の権限に基づいてログインできる",
+      "implemented": false,
+      "verified": false,
+      "released": false,
+      "evidence": "設計のみ docs/DESIGN-1.9C-1.9D.md（Blaze・IAM の承認待ち）"
+    }
+  ],
+  "tasks": [
+    {"id": "rules-publish", "title": "現行 Rules の受領・差分確認・公開（管理者の操作待ち）", "status": "保留", "priority": "高"},
+    {"id": "anon-delete", "title": "匿名アカウントの確認・削除（管理者の操作待ち）", "status": "保留", "priority": "高"},
+    {"id": "class-settings-ui", "title": "クラス別機能設定の管理画面", "status": "未着手", "priority": "中"}
+  ],
+  "bugs": [],
+  "tests": {"lastRunAt": "2026-12-09T14:40:00+09:00", "passed": 90, "failed": 0, "skipped": null, "source": "Rules 55件（エミュレータ）＋画面 35件（スタブ）、ローカル実行"},
+  "deploy": {"status": "unknown", "at": null, "url": null},
+  "dependencies": [
+    {"app": "Math Practice", "kind": "同一 Firebase プロジェクト・Rules 共有", "status": "planned"}
+  ],
+  "resources": {"firebaseProject": "bb-education-cf310", "notes": "使用量・保存容量は未取得"},
+  "handover": "HANDOVER.md"
+}

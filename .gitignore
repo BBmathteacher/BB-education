@@ -1,0 +1,7 @@
+node_modules/
+reports/
+# 鍵・トークンはコミットしない
+*service-account*.json
+serviceAccount*.json
+*.pem
+.env*

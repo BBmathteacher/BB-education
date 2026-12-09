@@ -1,0 +1,163 @@
+rules_version = '2';
+// BB Education Ver.1.9D — Firestore Rules for project bb-education-cf310
+//
+// このプロジェクトは BB Education と Math Practice が共有している。
+// Firestore のルールはプロジェクトで1つだけなので、このファイルは両アプリ分を含む「統合版」。
+// Math Practice リポジトリの firestore.rules を単独で公開すると BB Education の権限がすべて消えるため、
+// 公開はこのファイルで行うこと（手順：docs/ADMIN-STEPS-1.9D.md）。
+//
+// 役割
+//   管理者 : 固定UID（index.html の uid と同じ）。ログイン方式（メール／Google）は問わない
+//   教員   : Googleログイン + bbEducationTeacherRequests/{uid}.status == 'approved'
+//            担当クラスは bbEducationTeacherAccess/{uid}.classes（管理者のみ書込）
+//   生徒   : Googleログイン + bbEducationStudentAccess/{uid}.approved == true
+//            所属クラスは bbEducationStudentAccess/{uid}.classes（管理者のみ書込）
+//   一般   : 未ログイン。bbEducationPublic のみ読める
+// 匿名認証のユーザーは BB Education のどの非公開データにもアクセスできない。
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ---------- 共通 ----------
+    function signedIn() { return request.auth != null; }
+    function isAdmin() { return signedIn() && request.auth.uid == 'qx4YDp06BTN2Cq4jcMkvBMOfDw83'; }
+    function isGoogle() {
+      return signedIn() && request.auth.token.firebase.sign_in_provider == 'google.com';
+    }
+    function docPath(c, id) { return /databases/$(database)/documents/$(c)/$(id); }
+
+    // ---------- BB Education：教員 ----------
+    function isApprovedTeacher() {
+      return isGoogle()
+        && exists(docPath('bbEducationTeacherRequests', request.auth.uid))
+        && get(docPath('bbEducationTeacherRequests', request.auth.uid)).data.status == 'approved';
+    }
+    function teacherHasClass(classId) {
+      return isApprovedTeacher()
+        && exists(docPath('bbEducationTeacherAccess', request.auth.uid))
+        && classId in get(docPath('bbEducationTeacherAccess', request.auth.uid)).data.classes;
+    }
+    // ---------- BB Education：生徒 ----------
+    function studentHasClass(classId) {
+      return isGoogle()
+        && exists(docPath('bbEducationStudentAccess', request.auth.uid))
+        && get(docPath('bbEducationStudentAccess', request.auth.uid)).data.approved == true
+        && classId in get(docPath('bbEducationStudentAccess', request.auth.uid)).data.classes;
+    }
+
+    // 一般公開（心耕の公開記事・アプリ一覧）
+    match /bbEducationPublic/{docId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    // 管理者専用（クラス・名簿・所属・共通ID・指導記録・下書き）
+    // 例外：承認済み教員は担当クラスの名簿 roster_<classId> だけ読める（classId は UUID で '_' を含まない）
+    match /bbEducationAdmin/{docId} {
+      allow read: if isAdmin()
+        || (docId.matches('^roster_[A-Za-z0-9-]+$') && teacherHasClass(docId.split('_')[1]));
+      allow write: if isAdmin();
+    }
+
+    // 教員申請：本人が pending で作成、本人と管理者が読む。承認・却下は管理者のみ
+    match /bbEducationTeacherRequests/{uid} {
+      allow read: if isAdmin() || (signedIn() && request.auth.uid == uid);
+      allow create: if isGoogle() && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['name', 'school', 'email', 'status'])
+        && request.resource.data.status == 'pending'
+        && request.resource.data.name is string && request.resource.data.name.size() > 0 && request.resource.data.name.size() <= 100
+        && request.resource.data.school is string && request.resource.data.school.size() > 0 && request.resource.data.school.size() <= 150
+        && request.resource.data.email == request.auth.token.get('email', '');
+      allow update, delete: if isAdmin();
+    }
+
+    // 教員の担当クラス（本人は読むだけ）
+    match /bbEducationTeacherAccess/{uid} {
+      allow read: if isAdmin() || (isGoogle() && request.auth.uid == uid);
+      allow write: if isAdmin();
+    }
+
+    // 生徒の参加申請：文書ID = <uid>_<6桁クラスコード>
+    match /bbEducationStudentRequests/{requestId} {
+      allow read: if isAdmin() || (isGoogle() && requestId.split('_')[0] == request.auth.uid);
+      allow create: if isGoogle()
+        && requestId == request.auth.uid + '_' + request.resource.data.code
+        && request.resource.data.keys().hasOnly(['uid', 'code', 'number', 'name', 'status'])
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.code is string && request.resource.data.code.matches('^[0-9]{6}$')
+        && request.resource.data.number is int && request.resource.data.number >= 1 && request.resource.data.number <= 999
+        && request.resource.data.name is string && request.resource.data.name.size() > 0 && request.resource.data.name.size() <= 100
+        && request.resource.data.status == 'pending';
+      allow update, delete: if isAdmin();
+    }
+
+    // 生徒の所属（本人は読むだけ）
+    match /bbEducationStudentAccess/{uid} {
+      allow read: if isAdmin() || (isGoogle() && request.auth.uid == uid);
+      allow write: if isAdmin();
+    }
+
+    // クラス別の利用機能設定（1.9C で構造のみ準備。UI は未実装）
+    // { features: { <appId>: bool }, updatedAt: timestamp }
+    match /bbEducationClassSettings/{classId} {
+      allow read: if isAdmin() || teacherHasClass(classId) || studentHasClass(classId);
+      allow write: if isAdmin()
+        && request.resource.data.keys().hasOnly(['features', 'updatedAt'])
+        && request.resource.data.features is map;
+    }
+
+    // 心耕スタンプ：1人1記事1票。本人のみ読み書き、管理者は件数集計のため読める
+    match /bbEducationShinkou/{articleId}/votes/{uid} {
+      allow read: if isAdmin() || (isGoogle() && request.auth.uid == uid);
+      allow create, update: if isGoogle() && request.auth.uid == uid && !isAdmin()
+        && request.resource.data.keys().hasOnly(['stamp'])
+        && request.resource.data.stamp in ['read', 'agree', 'learn', 'think', 'energy', 'try'];
+      allow delete: if isGoogle() && request.auth.uid == uid;
+    }
+
+    // ---------- Math Practice（同一プロジェクト・リポジトリ BBmathteacher/Math-practice の firestore.rules を取り込み） ----------
+    function isMathTeacher() {
+      return signedIn()
+        && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == "teacher";
+    }
+
+    match /users/{userId} {
+      allow read: if signedIn() && request.auth.uid == userId;
+      allow create: if signedIn()
+        && request.auth.uid == userId
+        && request.resource.data.role == "student";
+      allow update: if signedIn()
+        && request.auth.uid == userId
+        && resource.data.role == "student"
+        && request.resource.data.role == "student";
+      allow delete: if false;
+    }
+
+    match /mathPracticeMaterials/{materialId} {
+      allow read: if isMathTeacher()
+        || (signedIn() && resource.data.published == true);
+      allow create, update, delete: if isMathTeacher();
+    }
+
+    match /mathPracticeQuestions/{questionId} {
+      allow read: if isMathTeacher()
+        || (signedIn() && resource.data.published == true);
+      allow create, update, delete: if isMathTeacher();
+    }
+
+    match /mathPracticeAttempts/{attemptId} {
+      allow create: if signedIn()
+        && request.resource.data.uid == request.auth.uid;
+      allow read: if signedIn()
+        && (resource.data.uid == request.auth.uid || isMathTeacher());
+      allow update, delete: if false;
+    }
+
+    // 問題報告（Math Practice app.js・trial.html が使用。リポジトリのルールに記載がないため推定。
+    // 本番の現行ルールと照合してから公開すること）文書ID = <uid>_<questionId>
+    match /mathPracticeReports/{reportId} {
+      allow create, update: if signedIn() && reportId.split('_')[0] == request.auth.uid;
+      allow read: if isMathTeacher() || isAdmin();
+      allow delete: if isMathTeacher() || isAdmin();
+    }
+  }
+}
