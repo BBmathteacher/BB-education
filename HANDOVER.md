@@ -3,14 +3,14 @@
 最終更新：2026-12-09　担当：Claude（ブランチ `claude/brave-babbage-pcs27o`、main 未マージ）
 
 ## 現在地
-- 公開中（main）：Ver.1.9B-1 相当。GitHub Pages
-- このブランチ：1.9D。Google 認証一本化・権限別 Rules・監査と連携設計。**本番未反映（管理者の確認待ち）**
-- Firebase プロジェクト bb-education-cf310 は Math Practice と共用。Rules は統合版 `firebase/firestore.rules`
-- 本番の現行ルールとの照合済み（管理者確認 2026-12-09）。互換性テストで 1.9D・現行 main・Math Practice の実コードが新 Rules で動くことを確認
-- 本番反映・ロールバック手順：`docs/ADMIN-STEPS-1.9D.md`（Rules → コードの順）
+- **Ver.1.9D 公開済み**（2026-12-09 21:10 JST、PR #2 → main `83eb35d`、GitHub Pages 成功）
+- 本番 Firestore Rules：統合版 `firebase/firestore.rules` を管理者が反映済み（2026-12-09）。未ログインでの本番確認：公開記事は読める・非公開は 403
+- Firebase プロジェクト bb-education-cf310 は Math Practice と共用
+- 反映・ロールバック手順：`docs/ADMIN-STEPS-1.9D.md`
 
 ## 未完了・既知の問題
-- 管理者の確認後：main マージ → 本番 Rules 公開 → 匿名アカウントの確認・削除（いずれも未実施。実施しないよう指示あり）
+- 匿名アカウントの確認・削除：未実施（管理者の指示があるまで実行しない）
+- 本番でのログイン操作（教員・生徒・管理者の Google／メール）の確認は管理者による（作業環境から本番ログイン不可）
 - 匿名で所属していた生徒は Google で再申請が必要（旧席の解除→承認）。旧生徒IDとの統合は保留
 - Math Practice 体験版が匿名認証を使うため、プロジェクト全体の匿名認証は無効化しない
 - 心耕の下書きは端末に保存しない：未保存の編集は再読み込みで失われる
@@ -20,7 +20,7 @@
 - リポジトリ直下に画像が多い（image-01〜09 等）。どれが使用中か未確認
 
 ## 次の作業
-1. 管理者確認 → main マージ → Rules 公開 → 本番で認証・権限の確認（手順：`docs/ADMIN-STEPS-1.9D.md`）
+1. 本番でのログイン確認（`docs/ADMIN-STEPS-1.9D.md` 2-3 のチェック）
 2. 匿名アカウントの確認（件数・UID）→ 承認 → `--scope bb` で削除
 3. クラス別機能設定の管理画面と教員編集権限、Math Practice の担当クラス別権限、共通名簿連携 v1
 

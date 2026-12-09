@@ -5,7 +5,7 @@
   "version": "1.9D",
   "stage": "開発中",
   "publicUrl": "https://bbmathteacher.github.io/BB-education/",
-  "updatedAt": "2026-12-09T19:00:00+09:00",
+  "updatedAt": "2026-12-09T21:20:00+09:00",
   "features": [
     {
       "id": "app-portal",
@@ -125,8 +125,8 @@
       "acceptance": "匿名ログイン・登録・再ログインの導線がない。既存匿名セッションは終了。ログイン・ログアウト・再ログインが動く",
       "implemented": true,
       "verified": true,
-      "released": false,
-      "evidence": "tests/e2e/auth-ui.test.cjs 35件合格（Firebase スタブ、2026-12-09）。本番での確認は未実施"
+      "released": true,
+      "evidence": "tests/e2e/auth-ui.test.cjs 35件合格（Firebase スタブ、2026-12-09）。本番での確認は未実施。GitHub Pages「pages build and deployment」成功（run 48298742492、2026-12-09 21:10 JST、main 83eb35d・PR #2）。公開版の index.html に Ver.1.9D・匿名ログインのコードなしを確認。本番でのログイン操作の確認は管理者による"
     },
     {
       "id": "no-private-localstorage",
@@ -134,8 +134,8 @@
       "acceptance": "下書き・スタンプを端末に保存しない。ログアウト・切替後に前の利用者の名簿・所属が画面に残らない",
       "implemented": true,
       "verified": true,
-      "released": false,
-      "evidence": "tests/e2e/auth-ui.test.cjs（端末保存・切替の項目）"
+      "released": true,
+      "evidence": "tests/e2e/auth-ui.test.cjs（端末保存・切替の項目）。GitHub Pages「pages build and deployment」成功（run 48298742492、2026-12-09 21:10 JST、main 83eb35d・PR #2）。公開版の index.html に Ver.1.9D・匿名ログインのコードなしを確認。本番でのログイン操作の確認は管理者による"
     },
     {
       "id": "role-rules",
@@ -143,8 +143,8 @@
       "acceptance": "教員は承認制で担当クラスの名簿のみ、生徒は所属承認制で本人の記録のみ。本番の現行ルールの制約（Math Practice 管理者・申請の状態遷移・項目検証・削除禁止）を維持",
       "implemented": true,
       "verified": true,
-      "released": false,
-      "evidence": "Rules テスト 119件（Firestore エミュレータ）。本番の現行ルールと照合済み（管理者確認 2026-12-09）。互換性テスト：1.9D・現行 main の BB Education と Math Practice の実コードがエミュレータ上の新 Rules で動作（tests/e2e/emulator-compat.test.cjs）。本番 Rules 未公開"
+      "released": true,
+      "evidence": "Rules テスト 119件（Firestore エミュレータ）。本番の現行ルールと照合済み（管理者確認 2026-12-09）。互換性テスト：1.9D・現行 main の BB Education と Math Practice の実コードがエミュレータ上の新 Rules で動作（tests/e2e/emulator-compat.test.cjs）。本番 Rules 未公開。本番 Firestore Rules は管理者がコンソールで反映（2026-12-09、SHA-256 56cb78d1…）。本番の未ログイン確認：公開記事 200・非公開コレクション 403"
     },
     {
       "id": "class-feature-settings",
@@ -152,8 +152,8 @@
       "acceptance": "bbEducationClassSettings/{classId} を管理者が書き、担当教員・所属生徒が読める",
       "implemented": true,
       "verified": true,
-      "released": false,
-      "evidence": "Rules テスト（機能設定の項目）。管理画面は未実装"
+      "released": true,
+      "evidence": "Rules テスト（機能設定の項目）。管理画面は未実装。本番 Firestore Rules は管理者がコンソールで反映（2026-12-09、SHA-256 56cb78d1…）。本番の未ログイン確認：公開記事 200・非公開コレクション 403"
     },
     {
       "id": "anonymous-cleanup",
@@ -179,8 +179,8 @@
       "acceptance": "文書ID <uid>_<questionId>・7項目・理由0〜3・作成のみ。他人の報告の改変不可。管理者のみ閲覧・状態変更",
       "implemented": true,
       "verified": true,
-      "released": false,
-      "evidence": "Rules テスト（問題報告）＋互換性テスト：正式版・体験版（匿名）とも初回保存・重複送信の拒否・既存不変、管理者の一覧・状態変更（Math-practice main 3f6688f）。本番 Rules 未公開"
+      "released": true,
+      "evidence": "Rules テスト（問題報告）＋互換性テスト：正式版・体験版（匿名）とも初回保存・重複送信の拒否・既存不変、管理者の一覧・状態変更（Math-practice main 3f6688f）。本番 Rules 未公開。本番 Firestore Rules は管理者がコンソールで反映（2026-12-09、SHA-256 56cb78d1…）。本番の未ログイン確認：公開記事 200・非公開コレクション 403"
     }
   ],
   "tasks": [
@@ -204,8 +204,8 @@
     },
     {
       "id": "rules-publish",
-      "title": "現行 Rules の受領・差分確認・公開（管理者の操作待ち）",
-      "status": "保留",
+      "title": "現行 Rules の受領・差分確認・公開（2026-12-09 完了）",
+      "status": "完了",
       "priority": "高"
     },
     {
@@ -256,9 +256,8 @@
   },
   "deploy": {
     "status": "success",
-    "at": "2026-12-09T05:25:37Z",
-    "url": "https://bbmathteacher.github.io/BB-education/",
-    "source": "GitHub Pages run 48235829609"
+    "at": "2026-12-09T21:10:35+09:00",
+    "url": "https://bbmathteacher.github.io/BB-education/"
   },
   "dependencies": [
     {
