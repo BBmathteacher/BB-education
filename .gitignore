@@ -5,3 +5,4 @@ reports/
 serviceAccount*.json
 *.pem
 .env*
+firestore-debug.log

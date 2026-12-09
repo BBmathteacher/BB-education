@@ -5,7 +5,7 @@
   "version": "1.9D",
   "stage": "開発中",
   "publicUrl": "https://bbmathteacher.github.io/BB-education/",
-  "updatedAt": "2026-12-09T17:00:00+09:00",
+  "updatedAt": "2026-12-09T19:00:00+09:00",
   "features": [
     {
       "id": "app-portal",
@@ -144,7 +144,7 @@
       "implemented": true,
       "verified": true,
       "released": false,
-      "evidence": "tests/rules/firestore.rules.test.mjs 114件合格（Firestore エミュレータ、2026-12-09）。本番の現行ルールと照合済み。本番 Rules 未公開"
+      "evidence": "Rules テスト 119件（Firestore エミュレータ）。本番の現行ルールと照合済み（管理者確認 2026-12-09）。互換性テスト：1.9D・現行 main の BB Education と Math Practice の実コードがエミュレータ上の新 Rules で動作（tests/e2e/emulator-compat.test.cjs）。本番 Rules 未公開"
     },
     {
       "id": "class-feature-settings",
@@ -180,7 +180,7 @@
       "implemented": true,
       "verified": true,
       "released": false,
-      "evidence": "Rules テスト（問題報告の項目）。Math-practice main 3f6688f の実装と照合。本番 Rules 未公開"
+      "evidence": "Rules テスト（問題報告）＋互換性テスト：正式版・体験版（匿名）とも初回保存・重複送信の拒否・既存不変、管理者の一覧・状態変更（Math-practice main 3f6688f）。本番 Rules 未公開"
     }
   ],
   "tasks": [
@@ -219,15 +219,40 @@
       "title": "クラス別機能設定の管理画面",
       "status": "未着手",
       "priority": "中"
+    },
+    {
+      "id": "class-settings-teacher-edit",
+      "title": "クラス別機能設定の教員編集権限（担当クラスのみ・許可キーの範囲で）。現状は管理者のみ書込",
+      "status": "未着手",
+      "priority": "中"
+    },
+    {
+      "id": "math-practice-class-scope",
+      "title": "Math Practice の担当クラス別権限（教員は担当クラスの生徒の演習履歴のみ。現状は users.role==teacher で全履歴を閲覧可）",
+      "status": "未着手",
+      "priority": "中"
+    },
+    {
+      "id": "catalog-save-nested-array",
+      "title": "既存不具合：アプリ情報（カタログ）のクラウド保存が invalid-argument（info が配列の配列）",
+      "status": "未着手",
+      "priority": "中"
     }
   ],
-  "bugs": [],
+  "bugs": [
+    {
+      "id": "catalog-save-nested-array",
+      "title": "アプリ情報（カタログ）のクラウド保存が失敗する（info が配列の配列で Firestore が invalid-argument）。現行版・1.9D 共通、Rules とは無関係",
+      "severity": "中",
+      "status": "open"
+    }
+  ],
   "tests": {
-    "lastRunAt": "2026-12-09T17:00:00+09:00",
-    "passed": 149,
+    "lastRunAt": "2026-12-09T19:00:00+09:00",
+    "passed": 198,
     "failed": 0,
     "skipped": null,
-    "source": "Rules 114件（Firestore エミュレータ）＋画面 35件（Firebase スタブ）、ローカル実行"
+    "source": "Rules 119件（エミュレータ）＋画面 35件（スタブ）＋互換性 27件（1.9D＋Math Practice）＋17件（現行 main）、ローカル実行"
   },
   "deploy": {
     "status": "success",

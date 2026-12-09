@@ -7,7 +7,8 @@
 - Firestore Rules（統合版・Math Practice 分を含む）`firebase/firestore.rules`。本番の現行ルールと照合し、Math Practice 管理者権限・申請の状態遷移・項目検証・削除禁止・get 限定・記事ID検証などを維持。`mathPracticeReports` を Math Practice の実装に合わせて新設
 - クラス別利用機能設定 `bbEducationClassSettings/{classId}`（許可キー・bool・timestamp を検証）
 - 匿名アカウントの確認・削除ツール `tools/anonymous-users.mjs`（既定は確認のみ・件数一致時のみ削除・Firestore データは削除しない）
-- テスト：Rules 114件（エミュレータ）、画面 35件（Firebase スタブ・PC/タブレット/スマホ）、CI 追加
+- テスト：Rules 119件（エミュレータ）、画面 35件（Firebase スタブ・PC/タブレット/スマホ）、互換性テスト（実アプリのコード × エミュレータ上の新 Rules：1.9D・現行 main・Math Practice の問題報告）、CI 追加
+- Rules 冒頭コメントを匿名ユーザーの実際の許可範囲に合わせて修正（テストで固定）
 - 監査・設計・管理者手順：`docs/AUDIT-1.9D.md`、`docs/DESIGN-1.9C-1.9D.md`、`docs/ADMIN-STEPS-1.9D.md`
 
 ## Unreleased

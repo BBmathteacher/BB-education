@@ -1,0 +1,10 @@
+{
+  "name": "bb-education-e2e",
+  "private": true,
+  "devDependencies": {
+    "firebase": "^12.19.0",
+    "firebase-admin": "^13.6.0",
+    "firebase-tools": "^14.27.0",
+    "playwright": "^1.63.0"
+  }
+}

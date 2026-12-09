@@ -10,9 +10,16 @@ rules_version = '2';
 //   教員       : Googleログイン + bbEducationTeacherRequests/{uid}.status == 'approved'
 //                担当クラスは bbEducationTeacherAccess/{uid}.classes（管理者のみ書込）
 //   生徒       : Googleログイン + bbEducationStudentAccess/{uid}.approved == true
-//   一般       : 未ログイン。bbEducationPublic のみ
-//   匿名       : BB Education の非公開データには一切アクセスできない。
-//                Math Practice 体験版（trial.html）の問題報告のみ可（プロジェクト全体の匿名認証は維持）
+//   一般       : 未ログイン。bbEducationPublic の読み取りのみ
+//   匿名認証   : BB Education の正式利用（教員・生徒）には使えない。プロジェクト全体の匿名認証は Math Practice 体験版のため維持。
+//     匿名ユーザーに許可される操作は次のとおり（いずれも「ログイン済み」を条件とする Math Practice の既存規則による）
+//       - bbEducationPublic の読み取り（未ログインと同じ）
+//       - bbEducationTeacherRequests/{自分のuid} の get（作成は Google 必須のため、匿名では文書が存在しない）
+//       - users/{自分のuid}：読み取り、role "student" での作成・更新
+//       - mathPracticeMaterials / mathPracticeQuestions：公開済み（published == true）の読み取り
+//       - mathPracticeAttempts：自分の uid での作成、自分の履歴の読み取り
+//       - mathPracticeReports：自分の uid を文書IDにした報告の作成のみ（体験版 trial.html の匿名報告）
+//     上記以外（名簿・所属・申請・担当・クラス設定・心耕スタンプ・他人のデータ）はすべて拒否
 service cloud.firestore {
   match /databases/{database}/documents {
 

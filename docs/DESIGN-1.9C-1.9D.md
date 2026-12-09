@@ -31,6 +31,10 @@
 - 許可キー（値は bool のみ）：`classReaction`・`classSubmit`・`mathPractice`・`classDiscussion`・`testCraft`・`schoolNexus`・`indianPoker`。
   未知のキー・bool 以外は拒否。`updatedAt` は timestamp 必須（`serverTimestamp()` で保存）。画面（設定 UI）は未実装。
 
+### 今後の課題（未実装）
+- クラス別機能設定の**教員編集権限**：担当クラスのみ、許可キーの範囲で。現状は管理者のみ書込
+- Math Practice の**担当クラス別権限**：現状は `users.role == "teacher"` の教員が全生徒の演習履歴を読める。BB Education の担当クラス（`bbEducationTeacherAccess`）と生徒ID で絞る
+
 ## 1.9D｜プロジェクトをまたぐ共通認証の設計（提案・未実装）
 
 現状：BB Education と Math Practice は同一プロジェクト、Class Reaction・Class Submit・POKER LAB は別プロジェクト、

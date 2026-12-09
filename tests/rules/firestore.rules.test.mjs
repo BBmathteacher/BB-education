@@ -354,6 +354,40 @@ await t('Math Practice 教員・報告者・BB 教員は一覧を読めない', 
   await assertFails(getDocs(collection(ta, 'mathPracticeReports')));
 });
 
+console.log('追加：匿名ユーザーの許可範囲（Rules 冒頭コメントと一致）');
+await seed();
+await env.withSecurityRulesDisabled(c => setDoc(doc(c.firestore(), 'mathPracticeMaterials', 'pub1'), { published: true }));
+const ax = anon('anonScope');
+await t('匿名：自分の users を student で作成・読み取り（teacher は不可）', async () => {
+  await assertFails(setDoc(doc(ax, 'users', 'anonScope'), { role: 'teacher' }));
+  await assertSucceeds(setDoc(doc(ax, 'users', 'anonScope'), { role: 'student' }));
+  await assertSucceeds(getDoc(doc(ax, 'users', 'anonScope')));
+  await assertFails(getDoc(doc(ax, 'users', 'mathTeacher')));
+});
+await t('匿名：公開教材のみ読める', async () => {
+  await assertSucceeds(getDoc(doc(ax, 'mathPracticeMaterials', 'pub1')));
+  await assertFails(getDoc(doc(ax, 'mathPracticeMaterials', 'm1')));
+});
+await t('匿名：自分の演習履歴の作成・読み取り（他人は不可）', async () => {
+  await assertSucceeds(setDoc(doc(ax, 'mathPracticeAttempts', 'ax1'), { uid: 'anonScope' }));
+  await assertSucceeds(getDoc(doc(ax, 'mathPracticeAttempts', 'ax1')));
+  await assertFails(setDoc(doc(ax, 'mathPracticeAttempts', 'ax2'), { uid: 'mpStudent' }));
+  await assertFails(getDoc(doc(ax, 'mathPracticeAttempts', 'att1')));
+});
+await t('匿名：自分の教員申請文書の get は可・作成は不可', async () => {
+  await assertSucceeds(getDoc(doc(ax, 'bbEducationTeacherRequests', 'anonScope')));
+  await assertFails(setDoc(doc(ax, 'bbEducationTeacherRequests', 'anonScope'), { name: 'x', school: 'y', email: '', status: 'pending' }));
+  await assertFails(getDoc(doc(ax, 'bbEducationTeacherRequests', 'teacherA')));
+});
+await t('匿名：生徒所属・生徒申請・担当・名簿・指導記録・一覧はすべて不可', async () => {
+  await assertFails(getDoc(doc(ax, 'bbEducationStudentAccess', 'anonScope')));
+  await assertFails(getDoc(doc(ax, 'bbEducationStudentRequests', 'anonScope_123456')));
+  await assertFails(getDoc(doc(ax, 'bbEducationTeacherAccess', 'anonScope')));
+  await assertFails(getDoc(doc(ax, 'bbEducationAdmin', 'notes_sid-a')));
+  await assertFails(getDocs(collection(ax, 'bbEducationPublic')).then(() => getDocs(collection(ax, 'bbEducationAdmin'))));
+  await assertFails(getDocs(collection(ax, 'mathPracticeReports')));
+});
+
 await env.cleanup();
 console.log(`\n${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);
