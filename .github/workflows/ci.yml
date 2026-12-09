@@ -2,7 +2,7 @@ name: BB Education tests
 on:
   pull_request:
   push:
-    branches: [main]
+    branches: [main, 'claude/**']
 permissions:
   contents: read
 jobs:
